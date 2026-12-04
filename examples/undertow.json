@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "title": "叠潮 · 第一版",
+  "bounds": [
+    -2.8,
+    -2.25,
+    2.8,
+    2.25
+  ],
+  "grid": [
+    100,
+    84
+  ],
+  "sources": [
+    {
+      "kind": "ripple",
+      "x": -0.74,
+      "y": 0.19,
+      "amplitude": 1.0,
+      "frequency": 1.06,
+      "twist": 0.15,
+      "phase": 0.04
+    },
+    {
+      "kind": "ripple",
+      "x": 0.95,
+      "y": -0.62,
+      "amplitude": 0.5,
+      "frequency": 0.9,
+      "twist": -0.07,
+      "phase": 0.17
+    },
+    {
+      "kind": "slope",
+      "dx": 0.19,
+      "dy": 0.18,
+      "bias": 0
+    }
+  ],
+  "windows": [],
+  "thresholds": [
+    -1.2,
+    -0.92,
+    -0.65,
+    -0.4,
+    -0.15,
+    0.1,
+    0.35,
+    0.6,
+    0.85,
+    1.1,
+    1.35,
+    1.6
+  ],
+  "view": null,
+  "sheet": [
+    780,
+    600,
+    24
+  ],
+  "ink": {
+    "paper": "#efeddf",
+    "light": "#34756a",
+    "dark": "#134b40",
+    "width": 1.0,
+    "accent_every": 4
+  }
+}

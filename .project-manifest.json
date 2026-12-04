@@ -1,0 +1,328 @@
+{
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "recipe",
+      "responsibility": "校验、编解码、配方版号与内置样例",
+      "files": [
+        "levelweft/recipe.py",
+        "levelweft/framing.py",
+        "levelweft/ink.py",
+        "levelweft/wire.py",
+        "levelweft/examples.py"
+      ]
+    },
+    {
+      "id": "field",
+      "responsibility": "解析场分量、格点坐标与遮罩缺样",
+      "files": [
+        "levelweft/fields.py",
+        "levelweft/windows.py",
+        "levelweft/grid.py"
+      ]
+    },
+    {
+      "id": "topology",
+      "responsibility": "单元连接、格边身份、路径和端点统计",
+      "files": [
+        "levelweft/cell.py",
+        "levelweft/paths.py",
+        "levelweft/contours.py"
+      ]
+    },
+    {
+      "id": "print",
+      "responsibility": "统一取景、描线、可见长度与出墨框",
+      "files": [
+        "levelweft/geometry.py",
+        "levelweft/fit.py",
+        "levelweft/strokes.py"
+      ]
+    },
+    {
+      "id": "svg",
+      "responsibility": "序列化矢量图层、画幅和版号",
+      "files": [
+        "levelweft/svg.py"
+      ]
+    },
+    {
+      "id": "raster",
+      "responsibility": "栅格覆盖、合成、编码与图片内版号",
+      "files": [
+        "levelweft/raster.py",
+        "levelweft/png.py"
+      ]
+    },
+    {
+      "id": "probe-engine",
+      "responsibility": "逐格报告当前等值切线与插值",
+      "files": [
+        "levelweft/probe.py"
+      ]
+    },
+    {
+      "id": "service",
+      "responsibility": "生产 HTTP 入口、处理配额与独立 CLI",
+      "files": [
+        "levelweft/proof.py",
+        "levelweft/routes.py",
+        "levelweft/server.py",
+        "levelweft/__main__.py"
+      ]
+    },
+    {
+      "id": "draft",
+      "responsibility": "管理草稿字段、选样和最近有效校样",
+      "files": [
+        "web/studio.js",
+        "web/editor.js",
+        "web/components.js"
+      ]
+    },
+    {
+      "id": "viewer",
+      "responsibility": "渲染校样，选择级值与点位，保持探针对应关系",
+      "files": [
+        "web/picture.js",
+        "web/levels.js",
+        "web/inspection.js"
+      ]
+    },
+    {
+      "id": "transfer",
+      "responsibility": "加载原始配方并核对校样下载回执",
+      "files": [
+        "web/transfers.js",
+        "web/network.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "sample",
+      "name": "内置版样制版",
+      "entry": "GET /examples、GET /examples/{id}、POST /proof",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "列出并读取版样",
+        "采样、追线与制版"
+      ],
+      "success": "选中版样得到匹配的校样",
+      "failure": "未知版样返回 404",
+      "verification": "python3 -m examples.walkthrough sample"
+    },
+    {
+      "id": "sources",
+      "name": "组合场分量",
+      "entry": "POST /proof",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "解析场分量",
+        "复算拓扑并投影"
+      ],
+      "success": "新增分量以后校样和场值改变",
+      "failure": "无效分量返回 422",
+      "verification": "python3 -m examples.walkthrough sources"
+    },
+    {
+      "id": "thresholds",
+      "name": "调整等值级",
+      "entry": "POST /proof",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "校验档位顺序",
+        "逐级追线并编码"
+      ],
+      "success": "有线级和空级同时保留",
+      "failure": "乱序档位返回 422",
+      "verification": "python3 -m examples.walkthrough thresholds"
+    },
+    {
+      "id": "windows",
+      "name": "遮罩留白窗",
+      "entry": "POST /proof",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "按窗排除样点",
+        "追线并辨别端点"
+      ],
+      "success": "新增断线，全部遮罩时成为空线图",
+      "failure": "无效窗半径返回 422",
+      "verification": "python3 -m examples.walkthrough windows"
+    },
+    {
+      "id": "probe",
+      "name": "逐格查值与连接",
+      "entry": "POST /probe",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "probe-engine"
+      ],
+      "steps": [
+        "取景内寻找格子",
+        "报告角值、连边与插值"
+      ],
+      "success": "规则格、鞍格和遮罩格可区分",
+      "failure": "取景外坐标返回 422",
+      "verification": "python3 -m examples.walkthrough probe"
+    },
+    {
+      "id": "viewport",
+      "name": "修改取景",
+      "entry": "POST /proof",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "保持全域路径",
+        "以新取景投影和裁墨"
+      ],
+      "success": "出墨框改变而全域拓扑不变",
+      "failure": "越界取景返回 422",
+      "verification": "python3 -m examples.walkthrough viewport"
+    },
+    {
+      "id": "ink",
+      "name": "更新纸色与落墨节奏",
+      "entry": "POST /proof",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "按阈值次序分配笔触",
+        "同一裁域绘制"
+      ],
+      "success": "颜色、宽度节奏进入校样",
+      "failure": "非法颜色返回 422",
+      "verification": "python3 -m examples.walkthrough ink"
+    },
+    {
+      "id": "svg",
+      "name": "导出可编辑的矢量版",
+      "entry": "POST /print.svg",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "生成印版计划",
+        "编码图层与标题"
+      ],
+      "success": "矢量与对应校样完全相同",
+      "failure": "未知配方版本返回 422",
+      "verification": "python3 -m examples.walkthrough svg"
+    },
+    {
+      "id": "png",
+      "name": "导出 RGB 位图版",
+      "entry": "POST /print.png",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "raster"
+      ],
+      "steps": [
+        "在裁域内求覆盖并叠墨",
+        "编码 PNG"
+      ],
+      "success": "图版尺寸、背景、像素内容和版号可回读",
+      "failure": "无有效出墨面积返回 422",
+      "verification": "python3 -m examples.walkthrough png"
+    },
+    {
+      "id": "reuse",
+      "name": "配方导出与无损回读",
+      "entry": "POST /recipe、POST /proof",
+      "module_ids": [
+        "service",
+        "recipe",
+        "field",
+        "topology",
+        "print",
+        "svg"
+      ],
+      "steps": [
+        "复算规范配方及版号",
+        "重新生成校样"
+      ],
+      "success": "往返产生相同版号",
+      "failure": "重复 JSON 字段返回 422",
+      "verification": "python3 -m examples.walkthrough reuse"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "policy_rules",
+      "state_machine",
+      "resource_lifecycle",
+      "error_propagation",
+      "concurrency",
+      "recovery_rollback",
+      "export_freeze",
+      "capacity",
+      "snapshot_consistency",
+      "idempotency"
+    ],
+    "evidence": {
+      "policy_rules": "配方数值边界、遮罩缺样、阈值平手和鞍格方向",
+      "state_machine": "浏览器的校样阶段和单元格分类",
+      "resource_lifecycle": "服务按请求获释计算槽，下载对象 URL 使用后释放",
+      "error_propagation": "配方字段错误经 HTTP 返回浏览器",
+      "concurrency": "计算槽并发、切版和探针按请求归属更新",
+      "recovery_rollback": "校样失败保留最近有效的校样与下载",
+      "export_freeze": "下载从实际屏幕校样捕获规范配方和版号",
+      "capacity": "等值片段预算、位图候选像素预算与 HTTP 请求限制",
+      "snapshot_consistency": "配方、图版、统计、探针和下载关联同一版号",
+      "idempotency": "配方规范化回读和校样复算保持相同版号"
+    }
+  }
+}

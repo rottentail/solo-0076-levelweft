@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#152722">
+  <title>等纹 · 等值线印版工作台</title>
+  <link rel="stylesheet" href="/levelweft/web/studio.css">
+  <script type="module" src="/levelweft/web/studio.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><h1>等纹</h1><span>等值线印版工作台</span></div>
+    </div>
+    <div id="proof-tools" class="masthead-actions" aria-label="图版操作">
+      <button id="import-recipe" class="quiet" type="button">载入配方</button>
+      <input id="file-input" type="file" accept=".json,application/json" hidden>
+      <button id="save-recipe" class="quiet" type="button" disabled>保存配方</button>
+      <div class="export-actions">
+        <button id="save-svg" type="button" disabled>导出 SVG</button>
+        <button id="save-png" type="button" disabled>导出 PNG</button>
+      </div>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="controls" aria-label="制版设置">
+      <section aria-labelledby="sample-title">
+        <div class="section-title"><h2 id="sample-title">版样</h2></div>
+        <div id="samples" class="samples" aria-label="选择版样"></div>
+      </section>
+      <form id="editor" aria-label="图版配方" novalidate>
+        <div class="section-title"><h2>配方</h2></div>
+        <label class="title-field">题名<input id="title" type="text" maxlength="48"></label>
+        <details open>
+          <summary>场分量 <span id="source-count" class="count"></span></summary>
+          <div id="source-editor" class="component-list"></div>
+          <div class="add-source">
+            <select id="source-kind" aria-label="新分量类型">
+              <option value="ripple">涟漪</option><option value="ridge">山脊</option>
+              <option value="slope">斜坡</option><option value="wave">平面波</option>
+            </select>
+            <button id="add-source" type="button">添加分量</button>
+          </div>
+        </details>
+        <details>
+          <summary>取样与等值级</summary>
+          <div class="settings">
+            <label>采样格点 <input id="grid" type="text" placeholder="列数, 行数" autocomplete="off"></label>
+            <label>采样范围 <input id="bounds" type="text" placeholder="左, 上, 右, 下" autocomplete="off"></label>
+            <label>等值级 <textarea id="thresholds" rows="3" spellcheck="false" aria-describedby="threshold-hint"></textarea></label>
+            <p id="threshold-hint" class="hint">按升序填写，使用逗号或空格分隔。</p>
+          </div>
+        </details>
+        <details>
+          <summary>留白窗 <span id="window-count" class="count"></span></summary>
+          <div id="window-editor" class="component-list"></div>
+          <button id="add-window" class="full-width" type="button">添加圆形留白窗</button>
+        </details>
+        <details>
+          <summary>画幅与取景</summary>
+          <div class="settings">
+            <label>画幅 <input id="sheet" type="text" placeholder="宽, 高, 边距" autocomplete="off"></label>
+            <label>取景 <input id="view" type="text" placeholder="左, 上, 右, 下" autocomplete="off"></label>
+            <p class="hint">空白时使用完整采样范围。</p>
+            <button id="reset-view" type="button">恢复全幅</button>
+          </div>
+        </details>
+        <details>
+          <summary>纸色与落墨</summary>
+          <div class="settings ink-settings">
+            <label>纸色 <input id="paper" type="color"></label>
+            <label>浅墨 <input id="light" type="color"></label>
+            <label>深墨 <input id="dark" type="color"></label>
+            <label>线宽（像素） <input id="ink-width" type="number" min="0.5" max="4" step="0.1"></label>
+            <label>每几级加深 <input id="accent-every" type="number" min="1" max="18" step="1"></label>
+          </div>
+        </details>
+        <button id="render" class="render" type="submit" disabled>生成校样 <span aria-hidden="true">↗</span></button>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+    </aside>
+    <section class="proof-area" aria-labelledby="current-title">
+      <div class="proof-header">
+        <div><h2 id="current-title">正在载入图版</h2><p id="proof-detail">读取内置版样</p></div>
+        <output id="status" class="status" role="status" data-phase="idle">正在启动</output>
+      </div>
+      <div class="workboard">
+        <div id="picture" class="picture" hidden>
+          <img id="proof-image" alt="等值线图版">
+          <svg id="marker-layer" class="marker-layer" aria-hidden="true">
+            <g id="marker" hidden><circle r="8"></circle><path d="M-12,0H12 M0,-12V12"></path></g>
+          </svg>
+        </div>
+        <div id="placeholder" class="placeholder" aria-hidden="true"><span>等值线校样</span></div>
+      </div>
+      <div class="proof-footer"><span id="view-summary"></span><span id="proof-id" class="proof-id"></span></div>
+      <section class="levels-panel" aria-labelledby="levels-title">
+        <div class="section-title"><h2 id="levels-title">等值级</h2><span id="grid-summary"></span></div>
+        <div class="table-scroll">
+          <table aria-label="等值级统计">
+            <thead><tr><th scope="col">级值</th><th scope="col">闭环</th><th scope="col">开线</th><th scope="col">窗边端点</th><th scope="col">鞍格</th><th scope="col">可见线长</th></tr></thead>
+            <tbody id="levels-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+    <aside class="inspector" aria-labelledby="inspector-title">
+      <div class="section-title"><h2 id="inspector-title">格点探针</h2></div>
+      <p class="hint">点击图版，或输入采样坐标查看所选等值级。</p>
+      <form id="probe-form">
+        <label>等值级 <select id="probe-level" disabled></select></label>
+        <div class="coord-pair">
+          <label>横坐标 <input id="probe-x" type="number" step="any" required></label>
+          <label>纵坐标 <input id="probe-y" type="number" step="any" required></label>
+        </div>
+        <button type="submit" id="probe" disabled>检查坐标</button>
+      </form>
+      <div id="probe-reading" class="probe-reading" aria-live="polite">
+        <p class="hint">尚未取点。</p>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "language": "Python 3.10+ / HTML、CSS、原生 JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q levelweft examples",
+  "start_command": "python3 -m levelweft serve --port 8776",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "sample",
+      "command": "python3 -m examples.walkthrough sample"
+    },
+    {
+      "workflow_id": "sources",
+      "command": "python3 -m examples.walkthrough sources"
+    },
+    {
+      "workflow_id": "thresholds",
+      "command": "python3 -m examples.walkthrough thresholds"
+    },
+    {
+      "workflow_id": "windows",
+      "command": "python3 -m examples.walkthrough windows"
+    },
+    {
+      "workflow_id": "probe",
+      "command": "python3 -m examples.walkthrough probe"
+    },
+    {
+      "workflow_id": "viewport",
+      "command": "python3 -m examples.walkthrough viewport"
+    },
+    {
+      "workflow_id": "ink",
+      "command": "python3 -m examples.walkthrough ink"
+    },
+    {
+      "workflow_id": "svg",
+      "command": "python3 -m examples.walkthrough svg"
+    },
+    {
+      "workflow_id": "png",
+      "command": "python3 -m examples.walkthrough png"
+    },
+    {
+      "workflow_id": "reuse",
+      "command": "python3 -m examples.walkthrough reuse"
+    }
+  ]
+}

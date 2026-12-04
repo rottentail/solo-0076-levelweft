@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "title": "风脊 · 双向场",
+  "bounds": [
+    -2.8,
+    -2.25,
+    2.8,
+    2.25
+  ],
+  "grid": [
+    56,
+    42
+  ],
+  "sources": [
+    {
+      "kind": "wave",
+      "kx": 0.52,
+      "ky": 0.37,
+      "amplitude": 0.65,
+      "phase": 0.12
+    },
+    {
+      "kind": "wave",
+      "kx": 0.51,
+      "ky": -0.41,
+      "amplitude": 0.64,
+      "phase": 0.28
+    },
+    {
+      "kind": "ridge",
+      "x": -0.8,
+      "y": 0,
+      "amplitude": 1,
+      "spread_x": 0.48,
+      "spread_y": 1.2
+    },
+    {
+      "kind": "ridge",
+      "x": 0.9,
+      "y": 0.16,
+      "amplitude": -0.85,
+      "spread_x": 0.7,
+      "spread_y": 0.32
+    }
+  ],
+  "windows": [],
+  "thresholds": [
+    -1.1,
+    -0.82,
+    -0.54,
+    -0.26,
+    0,
+    0.26,
+    0.54,
+    0.82,
+    1.1,
+    2.8
+  ],
+  "view": null,
+  "sheet": [
+    840,
+    576,
+    28
+  ],
+  "ink": {
+    "paper": "#f1e6d5",
+    "light": "#9d6046",
+    "dark": "#6d392c",
+    "width": 1.0,
+    "accent_every": 3
+  }
+}
